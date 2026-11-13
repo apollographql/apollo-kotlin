@@ -20,11 +20,22 @@ internal class BuilderBuilder(
     val context: JavaContext,
 ) {
   fun build(): TypeSpec {
+    val hasUninitializedNonNullFields = context.nullableFieldStyle == JavaNullable.JSPECIFY_ANNOTATIONS && fields.any {
+      !context.resolver.isOptional(it.type) &&
+          !it.type.isPrimitive &&
+          it.type.annotations.none { annotation -> annotation.type == JavaClassNames.JSpecifyNullable }
+    }
     return TypeSpec.classBuilder(JavaClassNames.Builder.simpleName())
         .addModifiers(Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
         .addAnnotation(suppressAnnotation("unchecked"))
         .addFields(builderFields())
-        .addMethod(MethodSpec.constructorBuilder().build())
+        .addMethod(
+            MethodSpec.constructorBuilder()
+                .applyIf(hasUninitializedNonNullFields) {
+                  addAnnotation(suppressAnnotation("NullAway"))
+                }
+                .build()
+        )
         .addMethods(fieldSetterMethodSpecs())
         .addMethod(buildMethod())
         .build()

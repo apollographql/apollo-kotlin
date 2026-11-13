@@ -13,6 +13,8 @@ import com.apollographql.apollo.api.CompiledSelection;
 import com.apollographql.apollo.api.CompiledVariable;
 import com.example.java_jspecify_annotations.type.GraphQLInt;
 import com.example.java_jspecify_annotations.type.GraphQLString;
+import com.example.java_jspecify_annotations.type.MyEnum;
+import com.example.java_jspecify_annotations.type.MyFloat;
 import com.example.java_jspecify_annotations.type.MyType;
 import com.example.java_jspecify_annotations.type.Query;
 import java.lang.SuppressWarnings;
@@ -39,6 +41,10 @@ public class MyQuerySelections {
     new CompiledField.Builder("nullableMyType", MyType.type).selections(__nullableMyType).build(),
     new CompiledField.Builder("nonNullableMyType", new CompiledNotNullType(MyType.type)).selections(__nonNullableMyType).build(),
     new CompiledField.Builder("nullableListOfNullableString", new CompiledListType(GraphQLString.type)).build(),
-    new CompiledField.Builder("nullableListOfNonNullableString", new CompiledListType(new CompiledNotNullType(GraphQLString.type))).build()
+    new CompiledField.Builder("nullableListOfNonNullableString", new CompiledListType(new CompiledNotNullType(GraphQLString.type))).build(),
+    new CompiledField.Builder("nullableFloat", MyFloat.type).build(),
+    new CompiledField.Builder("nonNullableFloat", new CompiledNotNullType(MyFloat.type)).build(),
+    new CompiledField.Builder("nullableEnum", MyEnum.type).build(),
+    new CompiledField.Builder("nonNullableEnum", new CompiledNotNullType(MyEnum.type)).build()
   );
 }

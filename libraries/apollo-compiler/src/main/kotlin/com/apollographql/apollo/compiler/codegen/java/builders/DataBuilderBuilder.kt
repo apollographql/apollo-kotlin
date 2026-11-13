@@ -21,6 +21,7 @@ import com.squareup.javapoet.ClassName
 import com.squareup.javapoet.CodeBlock
 import com.squareup.javapoet.FieldSpec
 import com.squareup.javapoet.MethodSpec
+import com.squareup.javapoet.ParameterSpec
 import com.squareup.javapoet.ParameterizedTypeName
 import com.squareup.javapoet.TypeSpec
 import com.squareup.javapoet.TypeVariableName
@@ -51,7 +52,7 @@ internal class DataBuilderBuilder(
         .addModifiers(Modifier.PUBLIC)
         .addField(JavaClassNames.CustomScalarAdapters, Identifier.customScalarAdapters)
         .addField(
-            FieldSpec.builder(JavaClassNames.MapOfStringToObject, Identifier.__fields)
+            FieldSpec.builder(context.resolver.mapOfStringToNullableObject(), Identifier.__fields)
                 .initializer(CodeBlock.of("new ${T}<>()", JavaClassNames.HashMap))
                 .build()
         )
@@ -140,11 +141,16 @@ internal class DataBuilderBuilder(
   }
 
   private fun aliasMethodSpec(): MethodSpec {
+    val (valueType, valueAnnotations) = context.resolver.nullableObjectTypeAndAnnotations()
     return MethodSpec.methodBuilder("alias")
         .addModifiers(Modifier.PUBLIC)
         .returns(ClassName.get(packageName, simpleName))
         .addParameter(JavaClassNames.String, "alias")
-        .addParameter(JavaClassNames.Object, "value")
+        .addParameter(
+            ParameterSpec.builder(valueType, "value")
+                .addAnnotations(valueAnnotations)
+                .build()
+        )
         .addStatement("${Identifier.__fields}.put(alias, value)")
         .addStatement("return this")
         .build()
@@ -167,9 +173,15 @@ internal class DataBuilderBuilder(
   }
 
   private fun IrMapProperty.toMethodSpec(): MethodSpec {
-    return MethodSpec.methodBuilder(context.layout.javaPropertyName(name))
+    val paramName = context.layout.javaPropertyName(name)
+    val (paramType, paramAnnotations) = context.resolver.resolveFieldTypeAndAnnotations(this.type)
+    return MethodSpec.methodBuilder(paramName)
         .addModifiers(Modifier.PUBLIC)
-        .addParameter(context.resolver.resolveIrType2(this.type), context.layout.javaPropertyName(name))
+        .addParameter(
+            ParameterSpec.builder(paramType, paramName)
+                .addAnnotations(paramAnnotations)
+                .build()
+        )
         .returns(ClassName.get(packageName, simpleName))
         .apply {
           val adapter = context.resolver.adapterInitializer2(type)

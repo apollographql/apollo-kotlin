@@ -17,10 +17,23 @@
                 "nullableInput",
                 "nonNullableInput",
                 "nonNullableInputWithDefault"
-            ]
+            ],
+            "nullableMyType": [],
+            "nonNullableMyType": [],
+            "nullableListOfNullableString": [],
+            "nullableListOfNonNullableString": [],
+            "nullableFloat": [],
+            "nonNullableFloat": [],
+            "nullableEnum": [],
+            "nonNullableEnum": []
         },
-        "MyType": {},
+        "MyType": {
+            "nullableInt": [],
+            "nonNullableInt": []
+        },
         "String": {},
+        "MyFloat": {},
+        "MyEnum": {},
         "MyInput": {}
     }
 }

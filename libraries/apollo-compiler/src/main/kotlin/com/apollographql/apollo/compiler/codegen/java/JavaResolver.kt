@@ -133,7 +133,7 @@ internal class JavaResolver(
     return when (type) {
       is IrListType -> resolveIrType(type.ofType).filterTypeUseAnnotations().wrapInList()
       is IrModelType -> resolveAndAssert(ResolverKeyKind.Model, type.path)
-      is IrScalarType -> resolveIrScalarTargetOrPrimitive(type, asPrimitiveType = generatePrimitiveTypes)
+      is IrScalarType -> resolveIrScalarTargetOrPrimitive(type.name, asPrimitiveType = generatePrimitiveTypes)
       is IrNamedType -> resolveAndAssert(ResolverKeyKind.SchemaType, type.name)
     }
   }
@@ -178,17 +178,37 @@ internal class JavaResolver(
     }
   }
 
-  fun resolveFieldTypeAndAnnotations(type: IrType): Pair<TypeName, List<AnnotationSpec>> {
-    val irType = resolveIrType(type)
+  private fun TypeName.splitTopLevelAnnotations(): Pair<TypeName, List<AnnotationSpec>> {
     return if (nullableFieldStyle == JavaNullable.JSPECIFY_ANNOTATIONS) {
-      irType to emptyList()
+      this to emptyList()
     } else {
-      irType.withoutAnnotations() to irType.annotations
+      withoutAnnotations() to annotations
     }
   }
 
-  private fun resolveIrScalarTargetOrPrimitive(type: IrScalarType, asPrimitiveType: Boolean): TypeName {
-    val target = resolveScalarTarget(type.name)
+  fun resolveFieldTypeAndAnnotations(type: IrType): Pair<TypeName, List<AnnotationSpec>> {
+    return resolveIrType(type).splitTopLevelAnnotations()
+  }
+
+  fun resolveFieldTypeAndAnnotations(type: IrType2): Pair<TypeName, List<AnnotationSpec>> {
+    return resolveIrType2(type).splitTopLevelAnnotations()
+  }
+
+  internal fun nullableObjectTypeAndAnnotations(): Pair<TypeName, List<AnnotationSpec>> {
+    return JavaClassNames.Object.addNullableAnnotation().splitTopLevelAnnotations()
+  }
+
+  internal fun mapOfStringToNullableObject(): TypeName {
+    val valueType = JavaClassNames.Object.addNullableAnnotation().filterTypeUseAnnotations()
+    return if (valueType.annotations.isEmpty()) {
+      JavaClassNames.MapOfStringToObject
+    } else {
+      ParameterizedTypeName.get(JavaClassNames.Map, JavaClassNames.String, valueType)
+    }
+  }
+
+  private fun resolveIrScalarTargetOrPrimitive(name: String, asPrimitiveType: Boolean): TypeName {
+    val target = resolveScalarTarget(name)
 
     if(asPrimitiveType) {
       when(target.toString()) {
@@ -366,13 +386,21 @@ internal class JavaResolver(
   fun registerSchemaType(name: String, className: ClassName) = register(ResolverKeyKind.SchemaType, name, className)
   fun registerModel(path: String, className: ClassName) = register(ResolverKeyKind.Model, path, className)
 
-  internal fun resolveIrType2(type: IrType2): TypeName {
+  private fun resolveRawIrType2(type: IrType2): TypeName {
     return when (type) {
-      is IrNonNullType2 -> resolveIrType2(type.ofType)
-      is IrListType2 -> ParameterizedTypeName.get(JavaClassNames.List, resolveIrType2(type.ofType))
+      is IrNonNullType2 -> error("IrNonNullType2 must be unwrapped before resolveRawIrType2")
+      is IrListType2 -> resolveIrType2(type.ofType).filterTypeUseAnnotations().wrapInList()
       is IrCompositeType2 -> mapTypes.get(type.name) ?: error("Cannot find map type for ${type.name}")
-      is IrEnumType2 -> resolveIrType(IrEnumType(type.name, nullable = true))
-      is IrScalarType2 -> resolveIrType(IrScalarType(type.name, nullable = true))
+      is IrEnumType2 -> resolveAndAssert(ResolverKeyKind.SchemaType, type.name)
+      is IrScalarType2 -> resolveIrScalarTargetOrPrimitive(type.name, asPrimitiveType = generatePrimitiveTypes)
+    }
+  }
+
+  internal fun resolveIrType2(type: IrType2, nullable: Boolean = true): TypeName {
+    return when {
+      type is IrNonNullType2 -> resolveIrType2(type.ofType, nullable = false)
+      nullable -> resolveRawIrType2(type).boxIfPrimitiveType().addNullableAnnotation()
+      else -> resolveRawIrType2(type).addNonNullableAnnotation()
     }
   }
 
@@ -467,7 +495,7 @@ internal fun ResolverClassName.toJavaPoetClassName(): ClassName =
   ClassName.get(packageName, simpleNames[0], *simpleNames.drop(1).toTypedArray())
 
 
-private val primitiveTypeNames = setOf(TypeName.DOUBLE, TypeName.INT, TypeName.BOOLEAN)
+private val primitiveTypeNames = setOf(TypeName.DOUBLE, TypeName.FLOAT, TypeName.INT, TypeName.BOOLEAN)
 
 internal fun TypeName.boxIfPrimitiveType(): TypeName {
   return if (this in primitiveTypeNames) this.box() else this

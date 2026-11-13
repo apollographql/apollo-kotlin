@@ -13,6 +13,8 @@ import com.apollographql.apollo.api.list
 import com.apollographql.apollo.api.notNull
 import com.example.java_jspecify_annotations.type.GraphQLInt
 import com.example.java_jspecify_annotations.type.GraphQLString
+import com.example.java_jspecify_annotations.type.MyEnum
+import com.example.java_jspecify_annotations.type.MyFloat
 import com.example.java_jspecify_annotations.type.MyType
 import com.example.java_jspecify_annotations.type.Query
 import kotlin.collections.List
@@ -82,6 +84,22 @@ public object MyQuerySelections {
         CompiledField.Builder(
           name = "nullableListOfNonNullableString",
           type = GraphQLString.type.notNull().list()
+        ).build(),
+        CompiledField.Builder(
+          name = "nullableFloat",
+          type = MyFloat.type
+        ).build(),
+        CompiledField.Builder(
+          name = "nonNullableFloat",
+          type = MyFloat.type.notNull()
+        ).build(),
+        CompiledField.Builder(
+          name = "nullableEnum",
+          type = MyEnum.type
+        ).build(),
+        CompiledField.Builder(
+          name = "nonNullableEnum",
+          type = MyEnum.type.notNull()
         ).build()
       )
 }

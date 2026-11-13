@@ -3,11 +3,13 @@ package com.apollographql.apollo.compiler.codegen.java.helpers
 import com.apollographql.apollo.compiler.GeneratedMethod
 import com.apollographql.apollo.compiler.GeneratedMethod.EQUALS_HASH_CODE
 import com.apollographql.apollo.compiler.GeneratedMethod.TO_STRING
+import com.apollographql.apollo.compiler.JavaNullable
 import com.apollographql.apollo.compiler.codegen.Identifier.__h
 import com.apollographql.apollo.compiler.codegen.java.JavaClassNames
 import com.apollographql.apollo.compiler.codegen.java.L
 import com.apollographql.apollo.compiler.codegen.java.joinToCode
 import com.apollographql.apollo.compiler.internal.applyIf
+import com.squareup.javapoet.AnnotationSpec
 import com.squareup.javapoet.ClassName
 import com.squareup.javapoet.CodeBlock
 import com.squareup.javapoet.FieldSpec
@@ -30,7 +32,8 @@ import javax.lang.model.element.Modifier
 internal fun TypeSpec.Builder.makeClassFromParameters(
     generateMethods: List<GeneratedMethod>,
     parameters: List<ParameterSpec>,
-    className: ClassName
+    className: ClassName,
+    nullableFieldStyle: JavaNullable = JavaNullable.NONE,
 ): TypeSpec.Builder {
   addMethod(
       MethodSpec.constructorBuilder()
@@ -51,14 +54,15 @@ internal fun TypeSpec.Builder.makeClassFromParameters(
             .build()
       }
   )
-  return addGeneratedMethods(className, generateMethods)
+  return addGeneratedMethods(className, generateMethods, nullableFieldStyle)
 }
 
 internal fun TypeSpec.Builder.addGeneratedMethods(
     className: ClassName,
-    generateMethods: List<GeneratedMethod> = listOf(EQUALS_HASH_CODE, TO_STRING)
+    generateMethods: List<GeneratedMethod> = listOf(EQUALS_HASH_CODE, TO_STRING),
+    nullableFieldStyle: JavaNullable = JavaNullable.NONE,
 ): TypeSpec.Builder {
-  return applyIf(generateMethods.contains(EQUALS_HASH_CODE)) { withEqualsImplementation(className) }
+  return applyIf(generateMethods.contains(EQUALS_HASH_CODE)) { withEqualsImplementation(className, nullableFieldStyle) }
       .applyIf(generateMethods.contains(EQUALS_HASH_CODE)) { withHashCodeImplementation() }
       .applyIf(generateMethods.contains(TO_STRING)) { withToStringImplementation(className) }
 }
@@ -69,7 +73,8 @@ internal fun TypeSpec.Builder.addGeneratedMethods(
 internal fun TypeSpec.Builder.makeClassFromProperties(
     generateMethods: List<GeneratedMethod>,
     fields: List<FieldSpec>,
-    className: ClassName
+    className: ClassName,
+    nullableFieldStyle: JavaNullable = JavaNullable.NONE,
 ): TypeSpec.Builder {
   addMethod(
       MethodSpec.constructorBuilder()
@@ -89,7 +94,7 @@ internal fun TypeSpec.Builder.makeClassFromProperties(
   )
 
   addFields(fields)
-  return addGeneratedMethods(className, generateMethods)
+  return addGeneratedMethods(className, generateMethods, nullableFieldStyle)
 }
 
 
@@ -142,11 +147,10 @@ private fun FieldSpec.equalsCode() =
   CodeBlock.builder()
       .let {
         if (type.isPrimitive) {
-          if (type == TypeName.DOUBLE) {
-            it.add("Double.doubleToLongBits(this.\$L) == Double.doubleToLongBits(that.\$L)",
-                name, name)
-          } else {
-            it.add("this.\$L == that.\$L", name, name)
+          when (type.withoutAnnotations()) {
+            TypeName.DOUBLE -> it.add("Double.doubleToLongBits(this.\$L) == Double.doubleToLongBits(that.\$L)", name, name)
+            TypeName.FLOAT -> it.add("Float.floatToIntBits(this.\$L) == Float.floatToIntBits(that.\$L)", name, name)
+            else -> it.add("this.\$L == that.\$L", name, name)
           }
         } else {
           it.add("((this.\$L == null) ? (that.\$L == null) : this.\$L.equals(that.\$L))", name, name, name, name)
@@ -154,7 +158,18 @@ private fun FieldSpec.equalsCode() =
       }
       .build()
 
-internal fun TypeSpec.Builder.withEqualsImplementation(className: ClassName): TypeSpec.Builder {
+internal fun TypeName.maybeAddJSpecifyNullable(nullableFieldStyle: JavaNullable): TypeName {
+  return if (nullableFieldStyle == JavaNullable.JSPECIFY_ANNOTATIONS) {
+    annotated(AnnotationSpec.builder(JavaClassNames.JSpecifyNullable).build())
+  } else {
+    this
+  }
+}
+
+internal fun TypeSpec.Builder.withEqualsImplementation(
+    className: ClassName,
+    nullableFieldStyle: JavaNullable = JavaNullable.NONE,
+): TypeSpec.Builder {
   fun methodCode(typeJavaClass: ClassName) =
     CodeBlock.builder()
         .beginControlFlow("if (o == this)")
@@ -177,7 +192,7 @@ internal fun TypeSpec.Builder.withEqualsImplementation(className: ClassName): Ty
       .addAnnotation(JavaClassNames.Override)
       .addModifiers(Modifier.PUBLIC)
       .returns(TypeName.BOOLEAN)
-      .addParameter(ParameterSpec.builder(TypeName.OBJECT, "o").build())
+      .addParameter(ParameterSpec.builder(TypeName.OBJECT.maybeAddJSpecifyNullable(nullableFieldStyle), "o").build())
       .addCode(methodCode(className))
       .build())
 }
@@ -190,6 +205,7 @@ internal fun TypeSpec.Builder.withHashCodeImplementation(): TypeSpec.Builder {
           if (field.type.isPrimitive) {
             when (field.type.withoutAnnotations()) {
               TypeName.DOUBLE -> it.addStatement("$__h ^= Double.valueOf(\$L).hashCode()", field.name)
+              TypeName.FLOAT -> it.addStatement("$__h ^= Float.valueOf(\$L).hashCode()", field.name)
               TypeName.BOOLEAN -> it.addStatement("$__h ^= Boolean.valueOf(\$L).hashCode()", field.name)
               else -> it.addStatement("$__h ^= \$L", field.name)
             }

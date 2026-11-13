@@ -17,8 +17,10 @@ import com.apollographql.apollo.api.obj
 import com.example.java_jspecify_annotations.adapter.MyQuery_ResponseAdapter
 import com.example.java_jspecify_annotations.adapter.MyQuery_VariablesAdapter
 import com.example.java_jspecify_annotations.selections.MyQuerySelections
+import com.example.java_jspecify_annotations.type.MyEnum
 import com.example.java_jspecify_annotations.type.MyInput
 import kotlin.Boolean
+import kotlin.Float
 import kotlin.Int
 import kotlin.String
 import kotlin.collections.List
@@ -58,6 +60,10 @@ public data class MyQuery(
     public val nonNullableMyType: NonNullableMyType,
     public val nullableListOfNullableString: List<String?>?,
     public val nullableListOfNonNullableString: List<String>?,
+    public val nullableFloat: Float?,
+    public val nonNullableFloat: Float,
+    public val nullableEnum: MyEnum?,
+    public val nonNullableEnum: MyEnum,
   ) : Query.Data {
     public fun nullableListOfNullableStringFilterNotNull(): List<String>? = nullableListOfNullableString?.filterNotNull()
 
@@ -83,7 +89,7 @@ public data class MyQuery(
         .build()
 
     public const val OPERATION_ID: String =
-        "c9a856ba761821117e6a30df290b1259be46190a67a93d351fe3a648a4713435"
+        "517786f53418d0f17377e07eb1551ace0bc46a5c484aff9787d1f9d341b2be53"
 
     /**
      * The minimized GraphQL document being sent to the server to save a few bytes.
@@ -106,11 +112,15 @@ public data class MyQuery(
      *   }
      *   nullableListOfNullableString
      *   nullableListOfNonNullableString
+     *   nullableFloat
+     *   nonNullableFloat
+     *   nullableEnum
+     *   nonNullableEnum
      * }
      * ```
      */
     public val OPERATION_DOCUMENT: String
-      get() = "query MyQuery(${'$'}nullableInt: Int, ${'$'}nonNullableInt: Int!, ${'$'}nonNullableIntWithDefault: Int! = 4 , ${'$'}nullableInput: MyInput, ${'$'}nonNullableInput: MyInput!, ${'$'}nonNullableInputWithDefault: MyInput! = { nonNullableInt: 4 } ) { nullableInt(nullableInt: ${'$'}nullableInt, nonNullableInt: ${'$'}nonNullableInt, nonNullableIntWithDefault: ${'$'}nonNullableIntWithDefault, nullableInput: ${'$'}nullableInput, nonNullableInput: ${'$'}nonNullableInput, nonNullableInputWithDefault: ${'$'}nonNullableInputWithDefault) nonNullableInt(nullableInt: ${'$'}nullableInt, nonNullableInt: ${'$'}nonNullableInt, nonNullableIntWithDefault: ${'$'}nonNullableIntWithDefault, nullableInput: ${'$'}nullableInput, nonNullableInput: ${'$'}nonNullableInput, nonNullableInputWithDefault: ${'$'}nonNullableInputWithDefault) nullableMyType { nullableInt nonNullableInt } nonNullableMyType { nullableInt nonNullableInt } nullableListOfNullableString nullableListOfNonNullableString }"
+      get() = "query MyQuery(${'$'}nullableInt: Int, ${'$'}nonNullableInt: Int!, ${'$'}nonNullableIntWithDefault: Int! = 4 , ${'$'}nullableInput: MyInput, ${'$'}nonNullableInput: MyInput!, ${'$'}nonNullableInputWithDefault: MyInput! = { nonNullableInt: 4 } ) { nullableInt(nullableInt: ${'$'}nullableInt, nonNullableInt: ${'$'}nonNullableInt, nonNullableIntWithDefault: ${'$'}nonNullableIntWithDefault, nullableInput: ${'$'}nullableInput, nonNullableInput: ${'$'}nonNullableInput, nonNullableInputWithDefault: ${'$'}nonNullableInputWithDefault) nonNullableInt(nullableInt: ${'$'}nullableInt, nonNullableInt: ${'$'}nonNullableInt, nonNullableIntWithDefault: ${'$'}nonNullableIntWithDefault, nullableInput: ${'$'}nullableInput, nonNullableInput: ${'$'}nonNullableInput, nonNullableInputWithDefault: ${'$'}nonNullableInputWithDefault) nullableMyType { nullableInt nonNullableInt } nonNullableMyType { nullableInt nonNullableInt } nullableListOfNullableString nullableListOfNonNullableString nullableFloat nonNullableFloat nullableEnum nonNullableEnum }"
 
     public const val OPERATION_NAME: String = "MyQuery"
   }

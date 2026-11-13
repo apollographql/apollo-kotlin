@@ -16,8 +16,10 @@ import com.apollographql.apollo.api.json.JsonWriter;
 import com.example.java_jspecify_annotations.adapter.MyQuery_ResponseAdapter;
 import com.example.java_jspecify_annotations.adapter.MyQuery_VariablesAdapter;
 import com.example.java_jspecify_annotations.selections.MyQuerySelections;
+import com.example.java_jspecify_annotations.type.MyEnum;
 import com.example.java_jspecify_annotations.type.MyInput;
 import java.io.IOException;
+import java.lang.Float;
 import java.lang.Integer;
 import java.lang.Object;
 import java.lang.Override;
@@ -31,7 +33,7 @@ import org.jspecify.annotations.Nullable;
 public class MyQuery implements Query<MyQuery.Data> {
   public static ExecutableDefinition<Data> definition = new Definition();
 
-  public static final String OPERATION_ID = "c9a856ba761821117e6a30df290b1259be46190a67a93d351fe3a648a4713435";
+  public static final String OPERATION_ID = "517786f53418d0f17377e07eb1551ace0bc46a5c484aff9787d1f9d341b2be53";
 
   /**
    * The minimized GraphQL document being sent to the server to save a few bytes.
@@ -53,9 +55,13 @@ public class MyQuery implements Query<MyQuery.Data> {
    *   }
    *   nullableListOfNullableString
    *   nullableListOfNonNullableString
+   *   nullableFloat
+   *   nonNullableFloat
+   *   nullableEnum
+   *   nonNullableEnum
    * }
    */
-  public static final String OPERATION_DOCUMENT = "query MyQuery($nullableInt: Int, $nonNullableInt: Int!, $nonNullableIntWithDefault: Int! = 4 , $nullableInput: MyInput, $nonNullableInput: MyInput!, $nonNullableInputWithDefault: MyInput! = { nonNullableInt: 4 } ) { nullableInt(nullableInt: $nullableInt, nonNullableInt: $nonNullableInt, nonNullableIntWithDefault: $nonNullableIntWithDefault, nullableInput: $nullableInput, nonNullableInput: $nonNullableInput, nonNullableInputWithDefault: $nonNullableInputWithDefault) nonNullableInt(nullableInt: $nullableInt, nonNullableInt: $nonNullableInt, nonNullableIntWithDefault: $nonNullableIntWithDefault, nullableInput: $nullableInput, nonNullableInput: $nonNullableInput, nonNullableInputWithDefault: $nonNullableInputWithDefault) nullableMyType { nullableInt nonNullableInt } nonNullableMyType { nullableInt nonNullableInt } nullableListOfNullableString nullableListOfNonNullableString }";
+  public static final String OPERATION_DOCUMENT = "query MyQuery($nullableInt: Int, $nonNullableInt: Int!, $nonNullableIntWithDefault: Int! = 4 , $nullableInput: MyInput, $nonNullableInput: MyInput!, $nonNullableInputWithDefault: MyInput! = { nonNullableInt: 4 } ) { nullableInt(nullableInt: $nullableInt, nonNullableInt: $nonNullableInt, nonNullableIntWithDefault: $nonNullableIntWithDefault, nullableInput: $nullableInput, nonNullableInput: $nonNullableInput, nonNullableInputWithDefault: $nonNullableInputWithDefault) nonNullableInt(nullableInt: $nullableInt, nonNullableInt: $nonNullableInt, nonNullableIntWithDefault: $nonNullableIntWithDefault, nullableInput: $nullableInput, nonNullableInput: $nonNullableInput, nonNullableInputWithDefault: $nonNullableInputWithDefault) nullableMyType { nullableInt nonNullableInt } nonNullableMyType { nullableInt nonNullableInt } nullableListOfNullableString nullableListOfNonNullableString nullableFloat nonNullableFloat nullableEnum nonNullableEnum }";
 
   public static final String OPERATION_NAME = "MyQuery";
 
@@ -89,7 +95,7 @@ public class MyQuery implements Query<MyQuery.Data> {
   }
 
   @Override
-  public boolean equals(Object o) {
+  public boolean equals(@Nullable Object o) {
     if (o == this) {
       return true;
     }
@@ -196,6 +202,7 @@ public class MyQuery implements Query<MyQuery.Data> {
 
     private Optional<MyInput> nonNullableInputWithDefault = Optional.absent();
 
+    @SuppressWarnings("NullAway")
     Builder() {
     }
 
@@ -264,6 +271,14 @@ public class MyQuery implements Query<MyQuery.Data> {
 
     public @Nullable List<String> nullableListOfNonNullableString;
 
+    public @Nullable Float nullableFloat;
+
+    public float nonNullableFloat;
+
+    public @Nullable MyEnum nullableEnum;
+
+    public MyEnum nonNullableEnum;
+
     private transient volatile int $hashCode;
 
     private transient volatile boolean $hashCodeMemoized;
@@ -273,17 +288,22 @@ public class MyQuery implements Query<MyQuery.Data> {
     public Data(@Nullable Integer nullableInt, int nonNullableInt,
         @Nullable NullableMyType nullableMyType, NonNullableMyType nonNullableMyType,
         @Nullable List<@Nullable String> nullableListOfNullableString,
-        @Nullable List<String> nullableListOfNonNullableString) {
+        @Nullable List<String> nullableListOfNonNullableString, @Nullable Float nullableFloat,
+        float nonNullableFloat, @Nullable MyEnum nullableEnum, MyEnum nonNullableEnum) {
       this.nullableInt = nullableInt;
       this.nonNullableInt = nonNullableInt;
       this.nullableMyType = nullableMyType;
       this.nonNullableMyType = nonNullableMyType;
       this.nullableListOfNullableString = nullableListOfNullableString;
       this.nullableListOfNonNullableString = nullableListOfNonNullableString;
+      this.nullableFloat = nullableFloat;
+      this.nonNullableFloat = nonNullableFloat;
+      this.nullableEnum = nullableEnum;
+      this.nonNullableEnum = nonNullableEnum;
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
       if (o == this) {
         return true;
       }
@@ -294,7 +314,11 @@ public class MyQuery implements Query<MyQuery.Data> {
          &&((this.nullableMyType == null) ? (that.nullableMyType == null) : this.nullableMyType.equals(that.nullableMyType))
          &&((this.nonNullableMyType == null) ? (that.nonNullableMyType == null) : this.nonNullableMyType.equals(that.nonNullableMyType))
          &&((this.nullableListOfNullableString == null) ? (that.nullableListOfNullableString == null) : this.nullableListOfNullableString.equals(that.nullableListOfNullableString))
-         &&((this.nullableListOfNonNullableString == null) ? (that.nullableListOfNonNullableString == null) : this.nullableListOfNonNullableString.equals(that.nullableListOfNonNullableString));
+         &&((this.nullableListOfNonNullableString == null) ? (that.nullableListOfNonNullableString == null) : this.nullableListOfNonNullableString.equals(that.nullableListOfNonNullableString))
+         &&((this.nullableFloat == null) ? (that.nullableFloat == null) : this.nullableFloat.equals(that.nullableFloat))
+         &&Float.floatToIntBits(this.nonNullableFloat) == Float.floatToIntBits(that.nonNullableFloat)
+         &&((this.nullableEnum == null) ? (that.nullableEnum == null) : this.nullableEnum.equals(that.nullableEnum))
+         &&((this.nonNullableEnum == null) ? (that.nonNullableEnum == null) : this.nonNullableEnum.equals(that.nonNullableEnum));
       }
       return false;
     }
@@ -315,6 +339,14 @@ public class MyQuery implements Query<MyQuery.Data> {
         __h ^= (nullableListOfNullableString == null) ? 0 : nullableListOfNullableString.hashCode();
         __h *= 1000003;
         __h ^= (nullableListOfNonNullableString == null) ? 0 : nullableListOfNonNullableString.hashCode();
+        __h *= 1000003;
+        __h ^= (nullableFloat == null) ? 0 : nullableFloat.hashCode();
+        __h *= 1000003;
+        __h ^= Float.valueOf(nonNullableFloat).hashCode();
+        __h *= 1000003;
+        __h ^= (nullableEnum == null) ? 0 : nullableEnum.hashCode();
+        __h *= 1000003;
+        __h ^= (nonNullableEnum == null) ? 0 : nonNullableEnum.hashCode();
         $hashCode = __h;
         $hashCodeMemoized = true;
       }
@@ -330,7 +362,11 @@ public class MyQuery implements Query<MyQuery.Data> {
           + "nullableMyType=" + nullableMyType + ", "
           + "nonNullableMyType=" + nonNullableMyType + ", "
           + "nullableListOfNullableString=" + nullableListOfNullableString + ", "
-          + "nullableListOfNonNullableString=" + nullableListOfNonNullableString
+          + "nullableListOfNonNullableString=" + nullableListOfNonNullableString + ", "
+          + "nullableFloat=" + nullableFloat + ", "
+          + "nonNullableFloat=" + nonNullableFloat + ", "
+          + "nullableEnum=" + nullableEnum + ", "
+          + "nonNullableEnum=" + nonNullableEnum
           + "}";
       }
       return $toString;
@@ -344,6 +380,10 @@ public class MyQuery implements Query<MyQuery.Data> {
       builder.nonNullableMyType = nonNullableMyType;
       builder.nullableListOfNullableString = nullableListOfNullableString;
       builder.nullableListOfNonNullableString = nullableListOfNonNullableString;
+      builder.nullableFloat = nullableFloat;
+      builder.nonNullableFloat = nonNullableFloat;
+      builder.nullableEnum = nullableEnum;
+      builder.nonNullableEnum = nonNullableEnum;
       return builder;
     }
 
@@ -365,6 +405,15 @@ public class MyQuery implements Query<MyQuery.Data> {
 
       private @Nullable List<String> nullableListOfNonNullableString;
 
+      private @Nullable Float nullableFloat;
+
+      private float nonNullableFloat;
+
+      private @Nullable MyEnum nullableEnum;
+
+      private MyEnum nonNullableEnum;
+
+      @SuppressWarnings("NullAway")
       Builder() {
       }
 
@@ -400,8 +449,28 @@ public class MyQuery implements Query<MyQuery.Data> {
         return this;
       }
 
+      public Builder nullableFloat(@Nullable Float nullableFloat) {
+        this.nullableFloat = nullableFloat;
+        return this;
+      }
+
+      public Builder nonNullableFloat(float nonNullableFloat) {
+        this.nonNullableFloat = nonNullableFloat;
+        return this;
+      }
+
+      public Builder nullableEnum(@Nullable MyEnum nullableEnum) {
+        this.nullableEnum = nullableEnum;
+        return this;
+      }
+
+      public Builder nonNullableEnum(MyEnum nonNullableEnum) {
+        this.nonNullableEnum = nonNullableEnum;
+        return this;
+      }
+
       public Data build() {
-        return new Data(nullableInt, nonNullableInt, nullableMyType, nonNullableMyType, nullableListOfNullableString, nullableListOfNonNullableString);
+        return new Data(nullableInt, nonNullableInt, nullableMyType, nonNullableMyType, nullableListOfNullableString, nullableListOfNonNullableString, nullableFloat, nonNullableFloat, nullableEnum, nonNullableEnum);
       }
     }
   }
@@ -423,7 +492,7 @@ public class MyQuery implements Query<MyQuery.Data> {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
       if (o == this) {
         return true;
       }
@@ -513,7 +582,7 @@ public class MyQuery implements Query<MyQuery.Data> {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
       if (o == this) {
         return true;
       }

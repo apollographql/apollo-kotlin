@@ -15,6 +15,8 @@ import org.jspecify.annotations.Nullable;
 import org.junit.Assert;
 import org.junit.Test;
 
+import java.lang.reflect.AnnotatedParameterizedType;
+import java.lang.reflect.AnnotatedType;
 import java.lang.reflect.Field;
 
 import java.util.ArrayList;
@@ -213,6 +215,57 @@ public class JSpecifyAnnotationsTest {
     Assert.assertEquals(0, nonNullableIntField.getAnnotations().length);
     Assert.assertFalse(nonNullableIntField.getAnnotatedType().isAnnotationPresent(Nullable.class));
     Assert.assertFalse(nonNullableIntField.getAnnotatedType().isAnnotationPresent(NonNull.class));
+  }
+
+  @Test
+  public void annotationsOnParameterizedTypesBuildersAndEquals() throws Exception {
+    // Type arguments preserve @Nullable on Optional and List element types
+    AnnotatedParameterizedType optionalNullableInt =
+        (AnnotatedParameterizedType) MyQuery.class.getField("nullableInt").getAnnotatedType();
+    Assert.assertFalse(optionalNullableInt.isAnnotationPresent(Nullable.class));
+    Assert.assertTrue(optionalNullableInt.getAnnotatedActualTypeArguments()[0].isAnnotationPresent(Nullable.class));
+    Assert.assertFalse(optionalNullableInt.getAnnotatedActualTypeArguments()[0].isAnnotationPresent(NonNull.class));
+
+    AnnotatedParameterizedType optionalNonNullInt =
+        (AnnotatedParameterizedType) MyQuery.class.getField("nonNullableIntWithDefault").getAnnotatedType();
+    Assert.assertFalse(optionalNonNullInt.getAnnotatedActualTypeArguments()[0].isAnnotationPresent(Nullable.class));
+    Assert.assertFalse(optionalNonNullInt.getAnnotatedActualTypeArguments()[0].isAnnotationPresent(NonNull.class));
+
+    AnnotatedParameterizedType listOfNullable =
+        (AnnotatedParameterizedType) MyQuery.Data.class.getField("nullableListOfNullableString").getAnnotatedType();
+    Assert.assertTrue(listOfNullable.isAnnotationPresent(Nullable.class));
+    Assert.assertTrue(listOfNullable.getAnnotatedActualTypeArguments()[0].isAnnotationPresent(Nullable.class));
+
+    AnnotatedParameterizedType listOfNonNull =
+        (AnnotatedParameterizedType) MyQuery.Data.class.getField("nullableListOfNonNullableString").getAnnotatedType();
+    Assert.assertTrue(listOfNonNull.isAnnotationPresent(Nullable.class));
+    Assert.assertFalse(listOfNonNull.getAnnotatedActualTypeArguments()[0].isAnnotationPresent(Nullable.class));
+    Assert.assertFalse(listOfNonNull.getAnnotatedActualTypeArguments()[0].isAnnotationPresent(NonNull.class));
+
+    // Builder setters carry JSpecify nullability annotations at TYPE_USE locations
+    AnnotatedType builderNullableInt =
+        MyQuery.Builder.class.getMethod("nullableInt", Integer.class).getAnnotatedParameterTypes()[0];
+    Assert.assertTrue(builderNullableInt.isAnnotationPresent(Nullable.class));
+
+    AnnotatedType builderNonNullInput =
+        MyQuery.Builder.class.getMethod("nonNullableInput", MyInput.class).getAnnotatedParameterTypes()[0];
+    Assert.assertFalse(builderNonNullInput.isAnnotationPresent(Nullable.class));
+    Assert.assertFalse(builderNonNullInput.isAnnotationPresent(NonNull.class));
+
+    AnnotatedParameterizedType dataBuilderListParam = (AnnotatedParameterizedType) MyQuery.Data.Builder.class
+        .getMethod("nullableListOfNullableString", List.class)
+        .getAnnotatedParameterTypes()[0];
+    Assert.assertTrue(dataBuilderListParam.isAnnotationPresent(Nullable.class));
+    Assert.assertTrue(dataBuilderListParam.getAnnotatedActualTypeArguments()[0].isAnnotationPresent(Nullable.class));
+
+    AnnotatedType inputBuilderNullableInt =
+        MyInput.Builder.class.getMethod("nullableInt", Integer.class).getAnnotatedParameterTypes()[0];
+    Assert.assertTrue(inputBuilderNullableInt.isAnnotationPresent(Nullable.class));
+
+    // Generated equals(Object) accepts @Nullable under @NullMarked
+    Assert.assertTrue(MyQuery.class.getMethod("equals", Object.class).getAnnotatedParameterTypes()[0].isAnnotationPresent(Nullable.class));
+    Assert.assertTrue(MyQuery.Data.class.getMethod("equals", Object.class).getAnnotatedParameterTypes()[0].isAnnotationPresent(Nullable.class));
+    Assert.assertTrue(MyInput.class.getMethod("equals", Object.class).getAnnotatedParameterTypes()[0].isAnnotationPresent(Nullable.class));
   }
 
   /**

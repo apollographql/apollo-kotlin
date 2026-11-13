@@ -18,4 +18,8 @@ query MyQuery(
   }
   nullableListOfNullableString
   nullableListOfNonNullableString
+  nullableFloat
+  nonNullableFloat
+  nullableEnum
+  nonNullableEnum
 }

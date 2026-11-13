@@ -15,7 +15,10 @@ import com.apollographql.apollo.api.ObjectAdapter;
 import com.apollographql.apollo.api.json.JsonReader;
 import com.apollographql.apollo.api.json.JsonWriter;
 import com.example.java_jspecify_annotations.MyQuery;
+import com.example.java_jspecify_annotations.type.MyEnum;
+import com.example.java_jspecify_annotations.type.adapter.MyEnum_ResponseAdapter;
 import java.io.IOException;
+import java.lang.Float;
 import java.lang.Integer;
 import java.lang.Override;
 import java.lang.String;
@@ -30,7 +33,7 @@ public class MyQuery_ResponseAdapter {
   public enum Data implements Adapter<MyQuery.Data> {
     INSTANCE;
 
-    private static final List<String> RESPONSE_NAMES = Arrays.asList("nullableInt", "nonNullableInt", "nullableMyType", "nonNullableMyType", "nullableListOfNullableString", "nullableListOfNonNullableString");
+    private static final List<String> RESPONSE_NAMES = Arrays.asList("nullableInt", "nonNullableInt", "nullableMyType", "nonNullableMyType", "nullableListOfNullableString", "nullableListOfNonNullableString", "nullableFloat", "nonNullableFloat", "nullableEnum", "nonNullableEnum");
 
     @SuppressWarnings("unchecked")
     @Override
@@ -42,6 +45,10 @@ public class MyQuery_ResponseAdapter {
       MyQuery.NonNullableMyType _nonNullableMyType = null;
       List<@Nullable String> _nullableListOfNullableString = null;
       List<String> _nullableListOfNonNullableString = null;
+      Float _nullableFloat = null;
+      float _nonNullableFloat = 0.0f;
+      MyEnum _nullableEnum = null;
+      MyEnum _nonNullableEnum = null;
 
       loop:
       while(true) {
@@ -52,12 +59,18 @@ public class MyQuery_ResponseAdapter {
           case 3: _nonNullableMyType = new ObjectAdapter<MyQuery.NonNullableMyType>(NonNullableMyType.INSTANCE, false).fromJson(reader, customScalarAdapters); break;
           case 4: _nullableListOfNullableString = new NullableAdapter<>(new ListAdapter<>(Adapters.NullableStringAdapter)).fromJson(reader, customScalarAdapters); break;
           case 5: _nullableListOfNonNullableString = new NullableAdapter<>(new ListAdapter<>(Adapters.StringAdapter)).fromJson(reader, customScalarAdapters); break;
+          case 6: _nullableFloat = new NullableAdapter<>(Adapters.FloatAdapter).fromJson(reader, customScalarAdapters); break;
+          case 7: _nonNullableFloat = Adapters.FloatAdapter.fromJson(reader, customScalarAdapters); break;
+          case 8: _nullableEnum = new NullableAdapter<>(MyEnum_ResponseAdapter.INSTANCE).fromJson(reader, customScalarAdapters); break;
+          case 9: _nonNullableEnum = MyEnum_ResponseAdapter.INSTANCE.fromJson(reader, customScalarAdapters); break;
           default: break loop;
         }
       }
 
       Assertions.checkFieldNotMissing(_nonNullableInt, "nonNullableInt");
       Assertions.checkFieldNotMissing(_nonNullableMyType, "nonNullableMyType");
+      Assertions.checkFieldNotMissing(_nonNullableFloat, "nonNullableFloat");
+      Assertions.checkFieldNotMissing(_nonNullableEnum, "nonNullableEnum");
 
       return new MyQuery.Data(
         _nullableInt,
@@ -65,7 +78,11 @@ public class MyQuery_ResponseAdapter {
         _nullableMyType,
         _nonNullableMyType,
         _nullableListOfNullableString,
-        _nullableListOfNonNullableString
+        _nullableListOfNonNullableString,
+        _nullableFloat,
+        _nonNullableFloat,
+        _nullableEnum,
+        _nonNullableEnum
       );
     }
 
@@ -89,6 +106,18 @@ public class MyQuery_ResponseAdapter {
 
       writer.name("nullableListOfNonNullableString");
       new NullableAdapter<>(new ListAdapter<>(Adapters.StringAdapter)).toJson(writer, customScalarAdapters, value.nullableListOfNonNullableString);
+
+      writer.name("nullableFloat");
+      new NullableAdapter<>(Adapters.FloatAdapter).toJson(writer, customScalarAdapters, value.nullableFloat);
+
+      writer.name("nonNullableFloat");
+      Adapters.FloatAdapter.toJson(writer, customScalarAdapters, value.nonNullableFloat);
+
+      writer.name("nullableEnum");
+      new NullableAdapter<>(MyEnum_ResponseAdapter.INSTANCE).toJson(writer, customScalarAdapters, value.nullableEnum);
+
+      writer.name("nonNullableEnum");
+      MyEnum_ResponseAdapter.INSTANCE.toJson(writer, customScalarAdapters, value.nonNullableEnum);
     }
   }
 

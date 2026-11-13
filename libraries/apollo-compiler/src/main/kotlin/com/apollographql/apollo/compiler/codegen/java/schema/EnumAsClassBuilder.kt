@@ -11,6 +11,7 @@ import com.apollographql.apollo.compiler.codegen.java.L
 import com.apollographql.apollo.compiler.codegen.java.S
 import com.apollographql.apollo.compiler.codegen.java.T
 import com.apollographql.apollo.compiler.codegen.java.helpers.maybeAddDescription
+import com.apollographql.apollo.compiler.codegen.java.helpers.maybeAddJSpecifyNullable
 import com.apollographql.apollo.compiler.codegen.java.helpers.maybeSuppressDeprecation
 import com.apollographql.apollo.compiler.codegen.typePackageName
 import com.apollographql.apollo.compiler.internal.escapeJavaReservedWord
@@ -126,7 +127,7 @@ internal class EnumAsClassBuilder(
             MethodSpec.methodBuilder("equals")
                 .addModifiers(Modifier.PUBLIC)
                 .addAnnotation(JavaClassNames.Override)
-                .addParameter(ParameterSpec.builder(JavaClassNames.Object, "other").build())
+                .addParameter(ParameterSpec.builder(JavaClassNames.Object.maybeAddJSpecifyNullable(context.nullableFieldStyle), "other").build())
                 .returns(TypeName.BOOLEAN)
                 .addCode(
                     CodeBlock.builder()

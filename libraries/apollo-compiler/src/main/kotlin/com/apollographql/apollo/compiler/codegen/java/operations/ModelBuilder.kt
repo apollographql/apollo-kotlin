@@ -83,7 +83,8 @@ internal class ModelBuilder(
           .makeClassFromProperties(
               context.generateMethods,
               fields,
-              context.resolver.resolveModel(model.id)
+              context.resolver.resolveModel(model.id),
+              nullableFieldStyle = context.nullableFieldStyle
           )
     }
 

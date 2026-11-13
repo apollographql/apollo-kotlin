@@ -255,7 +255,7 @@ class CodegenTest {
       }
 
       val generateDataBuilders = when (folder.name) {
-        "mutation_create_review", "simple_fragment", "data_builders" -> true
+        "mutation_create_review", "simple_fragment", "data_builders", "java_jspecify_annotations" -> true
         else -> false
       }
       val operationOutputGenerator = if (folder.name == "operation_id_generator") {

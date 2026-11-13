@@ -1,3 +1,12 @@
+extend schema @link(url: "https://specs.apollo.dev/kotlin_labs/v0.5/", import: ["@mapTo"])
+
+scalar MyFloat @mapTo(builtIn: Float, inline: false)
+
+enum MyEnum {
+  VALUE_A
+  VALUE_B
+}
+
 type Query {
   nullableInt(nullableInt: Int, nonNullableInt: Int!, nonNullableIntWithDefault: Int! = 4, nullableInput: MyInput, nonNullableInput: MyInput!, nonNullableInputWithDefault: MyInput! = {nonNullableInt: 4}): Int
   nonNullableInt(nullableInt: Int, nonNullableInt: Int!, nonNullableIntWithDefault: Int! = 4, nullableInput: MyInput, nonNullableInput: MyInput!, nonNullableInputWithDefault: MyInput! = {nonNullableInt: 4}): Int!
@@ -5,6 +14,10 @@ type Query {
   nonNullableMyType: MyType!
   nullableListOfNullableString: [String]
   nullableListOfNonNullableString: [String!]
+  nullableFloat: MyFloat
+  nonNullableFloat: MyFloat!
+  nullableEnum: MyEnum
+  nonNullableEnum: MyEnum!
 }
 
 input MyInput {

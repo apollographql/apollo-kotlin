@@ -93,7 +93,8 @@ internal class OperationBuilder(
         .makeClassFromParameters(
             context.generateMethods,
             operation.variables.map { it.toNamedType().toParameterSpec(context) },
-            className = context.resolver.resolveOperation(operation.name)
+            className = context.resolver.resolveOperation(operation.name),
+            nullableFieldStyle = context.nullableFieldStyle
         )
         .addBuilder(context)
         .addType(executableDefinitionTypeSpec())
