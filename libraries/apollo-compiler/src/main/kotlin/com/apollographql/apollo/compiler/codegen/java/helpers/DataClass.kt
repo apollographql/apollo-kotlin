@@ -64,7 +64,7 @@ internal fun TypeSpec.Builder.addGeneratedMethods(
 ): TypeSpec.Builder {
   return applyIf(generateMethods.contains(EQUALS_HASH_CODE)) { withEqualsImplementation(className, nullableFieldStyle) }
       .applyIf(generateMethods.contains(EQUALS_HASH_CODE)) { withHashCodeImplementation() }
-      .applyIf(generateMethods.contains(TO_STRING)) { withToStringImplementation(className) }
+      .applyIf(generateMethods.contains(TO_STRING)) { withToStringImplementation(className, nullableFieldStyle) }
 }
 
 /**
@@ -98,7 +98,10 @@ internal fun TypeSpec.Builder.makeClassFromProperties(
 }
 
 
-internal fun TypeSpec.Builder.withToStringImplementation(className: ClassName): TypeSpec.Builder {
+internal fun TypeSpec.Builder.withToStringImplementation(
+    className: ClassName,
+    nullableFieldStyle: JavaNullable = JavaNullable.NONE,
+): TypeSpec.Builder {
   fun printFieldCode(fieldIndex: Int, fieldName: String) =
     CodeBlock.builder()
         .let { if (fieldIndex > 0) it.add(" + \", \"\n") else it.add("\n") }
@@ -127,7 +130,7 @@ internal fun TypeSpec.Builder.withToStringImplementation(className: ClassName): 
         .addStatement("return \$L", MEMOIZED_TO_STRING_VAR)
         .build()
 
-  return addField(FieldSpec.builder(JavaClassNames.String, MEMOIZED_TO_STRING_VAR, Modifier.PRIVATE, Modifier.VOLATILE,
+  return addField(FieldSpec.builder(JavaClassNames.String.maybeAddJSpecifyNullable(nullableFieldStyle), MEMOIZED_TO_STRING_VAR, Modifier.PRIVATE, Modifier.VOLATILE,
       Modifier.TRANSIENT)
       .build())
       .addMethod(MethodSpec.methodBuilder("toString")

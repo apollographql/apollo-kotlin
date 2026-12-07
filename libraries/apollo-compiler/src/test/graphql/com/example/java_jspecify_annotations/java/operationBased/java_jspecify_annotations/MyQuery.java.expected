@@ -81,7 +81,7 @@ public class MyQuery implements Query<MyQuery.Data> {
 
   private transient volatile boolean $hashCodeMemoized;
 
-  private transient volatile String $toString;
+  private transient volatile @Nullable String $toString;
 
   public MyQuery(Optional<@Nullable Integer> nullableInt, int nonNullableInt,
       Optional<Integer> nonNullableIntWithDefault, Optional<@Nullable MyInput> nullableInput,
@@ -283,7 +283,7 @@ public class MyQuery implements Query<MyQuery.Data> {
 
     private transient volatile boolean $hashCodeMemoized;
 
-    private transient volatile String $toString;
+    private transient volatile @Nullable String $toString;
 
     public Data(@Nullable Integer nullableInt, int nonNullableInt,
         @Nullable NullableMyType nullableMyType, NonNullableMyType nonNullableMyType,
@@ -484,7 +484,7 @@ public class MyQuery implements Query<MyQuery.Data> {
 
     private transient volatile boolean $hashCodeMemoized;
 
-    private transient volatile String $toString;
+    private transient volatile @Nullable String $toString;
 
     public NullableMyType(@Nullable Integer nullableInt, int nonNullableInt) {
       this.nullableInt = nullableInt;
@@ -574,7 +574,7 @@ public class MyQuery implements Query<MyQuery.Data> {
 
     private transient volatile boolean $hashCodeMemoized;
 
-    private transient volatile String $toString;
+    private transient volatile @Nullable String $toString;
 
     public NonNullableMyType(@Nullable Integer nullableInt, int nonNullableInt) {
       this.nullableInt = nullableInt;

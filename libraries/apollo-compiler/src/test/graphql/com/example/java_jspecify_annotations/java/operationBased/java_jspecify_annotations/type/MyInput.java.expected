@@ -26,7 +26,7 @@ public class MyInput {
 
   private transient volatile boolean $hashCodeMemoized;
 
-  private transient volatile String $toString;
+  private transient volatile @Nullable String $toString;
 
   public MyInput(Optional<@Nullable Integer> nullableInt, int nonNullableInt,
       Optional<Integer> nonNullableIntWithDefault) {
