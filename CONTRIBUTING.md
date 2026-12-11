@@ -238,3 +238,12 @@ where:
 * We need to test a specific version of Gradle and/or KGP, AGP or another buildscript dependency.
 * We need to tweak the Gradle environment, for an example, a server needs to run in the background.
 * We need to test up-to-date checks, build cache or other things that require instrumenting the build outcome.
+
+## GitHub Actions
+
+`.github/workflows/actions.lock` records the commit of every action the workflows use, and of the actions those call. After adding or changing a `uses:` line, refresh it with the [actions-lock extension](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies) of the GitHub CLI and commit it with the change:
+
+```
+gh extension install github/gh-actions-lock
+gh actions-lock --no-narrow
+```
