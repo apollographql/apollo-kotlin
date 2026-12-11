@@ -52,7 +52,7 @@ internal class DataMapBuilder(
         .addMethod(
             MethodSpec.constructorBuilder()
                 .addModifiers(Modifier.PUBLIC)
-                .addParameter(JavaClassNames.MapOfStringToObject, __fields)
+                .addParameter(context.resolver.mapOfStringToNullableObject(), __fields)
                 .addStatement("super(${__fields})")
                 .build()
         )

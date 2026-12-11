@@ -100,6 +100,12 @@ enum class JavaNullable {
    * `javax.annotation.Nonnull` if not.
    */
   JSR_305_ANNOTATIONS,
+
+  /**
+   * Fields will be generated with JSpecify's `org.jspecify.annotations.Nullable` annotation if nullable.
+   * Generated types are annotated with `org.jspecify.annotations.NullMarked`.
+   */
+  JSPECIFY_ANNOTATIONS,
   ;
 
   companion object {
@@ -112,6 +118,7 @@ enum class JavaNullable {
         "jetbrainsAnnotations" -> JETBRAINS_ANNOTATIONS
         "androidAnnotations" -> ANDROID_ANNOTATIONS
         "jsr305Annotations" -> JSR_305_ANNOTATIONS
+        "jspecifyAnnotations" -> JSPECIFY_ANNOTATIONS
         else -> null
       }
     }
@@ -450,6 +457,8 @@ interface JavaCodegenOpt {
    * `androidx.annotation.NonNull` if not.
    * - `jsr305Annotations`: Fields will be generated with JSR 305's `javax.annotation.Nullable` annotation if nullable, or
    * `javax.annotation.Nonnull` if not.
+   * - `jspecifyAnnotations`: Classes will be annotated with JSpecify's `org.jspecify.annotations.NullMarked` and nullable types
+   * will be annotated with `org.jspecify.annotations.Nullable`.
    *
    * Default: `none`
    */

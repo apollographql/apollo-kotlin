@@ -52,7 +52,8 @@ internal class InputObjectBuilder(
         .makeClassFromParameters(
             context.generateMethods,
             namedTypes.map { it.toParameterSpec(context) },
-            className = context.resolver.resolveSchemaType(inputObject.name)
+            className = context.resolver.resolveSchemaType(inputObject.name),
+            nullableFieldStyle = context.nullableFieldStyle
         )
         .apply {
           if (isOneOf) {

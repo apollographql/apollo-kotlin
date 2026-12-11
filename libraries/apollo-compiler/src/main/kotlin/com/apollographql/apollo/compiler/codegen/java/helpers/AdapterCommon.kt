@@ -71,6 +71,7 @@ internal fun readFromResponseCodeBlock(
       property.info.type.optional -> CodeBlock.of(T, JavaClassNames.Absent)
       resolvedType == TypeName.INT -> CodeBlock.of("0")
       resolvedType == TypeName.DOUBLE -> CodeBlock.of("0.0")
+      resolvedType == TypeName.FLOAT -> CodeBlock.of("0.0f")
       resolvedType == TypeName.BOOLEAN -> CodeBlock.of("false")
       else -> CodeBlock.of("null")
     }

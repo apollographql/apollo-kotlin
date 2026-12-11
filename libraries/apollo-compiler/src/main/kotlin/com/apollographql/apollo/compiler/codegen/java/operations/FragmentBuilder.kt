@@ -71,7 +71,8 @@ internal class FragmentBuilder(
         .makeClassFromParameters(
             context.generateMethods,
             variables.map { it.toNamedType().toParameterSpec(context) },
-            className = context.resolver.resolveFragment(fragment.name)
+            className = context.resolver.resolveFragment(fragment.name),
+            nullableFieldStyle = context.nullableFieldStyle
         )
         .addMethod(serializeVariablesMethodSpec())
         .addMethod(adapterMethodSpec(context.resolver, fragment.dataProperty))
