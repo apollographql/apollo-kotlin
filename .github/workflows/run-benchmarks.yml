@@ -14,8 +14,14 @@ jobs:
   benchmarks:
     runs-on: macos-15
     if: github.repository == 'apollographql/apollo-kotlin'
+    permissions:
+      contents: read
+      # upload-benchmarks.main.kts updates the benchmarks dashboard issue
+      issues: write
     steps:
       - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 #v4.1.7
+        with:
+          persist-credentials: false
       - uses: gradle/actions/setup-gradle@dbbdc275be76ac10734476cc723d82dfe7ec6eda #v3.4.2
         with:
           gradle-home-cache-cleanup: true

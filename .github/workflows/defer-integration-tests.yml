@@ -3,6 +3,10 @@ name: defer-integration-tests
 on:
   schedule:
     - cron: '0 3 * * *'
+
+permissions:
+  contents: read
+
 env:
   DEVELOCITY_ACCESS_KEY: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
 
@@ -12,6 +16,8 @@ jobs:
     if: github.repository == 'apollographql/apollo-kotlin'
     steps:
       - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 #v4.1.7
+        with:
+          persist-credentials: false
 
       - working-directory: tests/defer/router/subgraphs/computers
         run: |
@@ -41,6 +47,8 @@ jobs:
     if: github.repository == 'apollographql/apollo-kotlin'
     steps:
       - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 #v4.1.7
+        with:
+          persist-credentials: false
 
       - working-directory: tests/defer/apollo-server/
         run: |

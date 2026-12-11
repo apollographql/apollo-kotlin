@@ -12,6 +12,10 @@ on:
         description: 'The pre-release version'
         required: true
         type: string
+
+permissions:
+  contents: read
+
 jobs:
   preview:
     runs-on: macos-15

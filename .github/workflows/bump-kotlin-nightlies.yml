@@ -8,6 +8,11 @@ on:
 jobs:
   push-kotlin-nightlies-branch:
     runs-on: macos-15
+    permissions:
+      # the script force-pushes the kotlin-nightlies branch with the checkout credentials
+      contents: write
+      # and starts build-pull-request on it with gh workflow run
+      actions: write
     steps:
       - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 #v4.1.7
         with:

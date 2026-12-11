@@ -9,6 +9,10 @@ jobs:
   nightly:
     runs-on: macos-15
     if: github.repository == 'apollographql/apollo-kotlin'
+    permissions:
+      contents: read
+      # gh workflow run publish-preview.yml
+      actions: write
     steps:
       - run: |
           GH_REPO=${GITHUB_REPOSITORY} gh workflow run publish-preview.yml -f branch=main -f prerelease=$(date '+%Y.%m.%d')
