@@ -18,8 +18,16 @@ jobs:
           npm install
           APOLLO_PORT=4001 npm start &
 
-      - run: |
-          curl -sSL https://router.apollo.dev/download/nix/latest | sh
+      - env:
+          ROUTER_VERSION: v2.19.2
+          # sha256 of the x86_64-unknown-linux-gnu tarball, as listed in sha256sums.txt of that router release
+          ROUTER_SHA256: 87fb9601592093338bba07f54e7cd52059607702a50e1b68de2f9df05c704ca0
+        run: |
+          curl -sSfL -o router.tar.gz "https://github.com/apollographql/router/releases/download/${ROUTER_VERSION}/router-${ROUTER_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${ROUTER_SHA256}  router.tar.gz" | sha256sum -c -
+          tar xzf router.tar.gz --strip-components 1 dist/router
+          rm router.tar.gz
+          ./router --version
 
       - run: |
           ./router --supergraph tests/defer/router/simple-supergraph.graphqls &
