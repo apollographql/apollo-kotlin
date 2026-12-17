@@ -312,6 +312,9 @@ abstract class DefaultApolloExtension(
         check(!service.generateDataBuilders.isPresent) {
           "Apollo: generateDataBuilders is not used in non-schema modules. Add generateDataBuilders to your schema module."
         }
+        check(!service.schemaFile.isPresent && service.schemaFiles.isEmpty) {
+          "Apollo: schemaFile and schemaFiles are not used in non-schema modules. Add your schema files to your schema module."
+        }
       }
     }
   }

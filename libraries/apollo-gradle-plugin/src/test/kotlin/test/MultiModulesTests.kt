@@ -193,6 +193,21 @@ class MultiModulesTests {
       }
     }
   }
+
+  @Test
+  fun `schemaFiles in non-schema module is detected`() {
+    testProjectWithIsolatedProjectsWorkaround("multi-modules-badconfig") { dir ->
+      dir.resolve("leaf/src/main/graphql/com/library/extra.graphqls").writeText("extend type Query { extra: String }")
+      dir.resolve("leaf/build.gradle.kts").replacePlaceHolder("schemaFiles.from(\"src/main/graphql/com/library/extra.graphqls\")")
+
+      try {
+        TestUtils.executeTask(":leaf:generateServiceApolloOptions", dir)
+        Assert.fail("the build did not detect schemaFiles in a non-schema module")
+      } catch (e: UnexpectedBuildFailure) {
+        Truth.assertThat(e.message).contains("schemaFile and schemaFiles are not used in non-schema modules")
+      }
+    }
+  }
 }
 
 private fun File.replacePlaceHolder(replacement: String) = replaceInText("// PLACEHOLDER".shr(4), replacement.shr(4))
