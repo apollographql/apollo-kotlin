@@ -27,7 +27,18 @@ val apolloClient = ApolloClient.Builder()
     .build()
 ```
 
-Apollo Kotlin comes bundled with [`ClientAwarenessInterceptor`](./client-awareness) and `LoggingInterceptor` that you can set on your ApolloClient.
+Apollo Kotlin includes [`ClientAwarenessInterceptor`](./client-awareness), `LoggingInterceptor`, and `CurlLoggingInterceptor`, which you can add to an `ApolloClient`.
+
+`CurlLoggingInterceptor` logs each request as a `curl` command that you can run from a terminal or share with other developers:
+
+```kotlin
+val apolloClient = ApolloClient.Builder()
+    .serverUrl("https://example.com/graphql")
+    .addHttpInterceptor(CurlLoggingInterceptor { println(it) })
+    .build()
+```
+
+The command contains the headers of the request, including any credentials such as an `Authorization` header.
 
 ### OkHttp interceptors
 
