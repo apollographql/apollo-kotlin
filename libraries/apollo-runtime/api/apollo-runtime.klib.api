@@ -275,6 +275,12 @@ final class com.apollographql.apollo.network.http/BatchingHttpInterceptor : com.
     }
 }
 
+final class com.apollographql.apollo.network.http/CurlLoggingInterceptor : com.apollographql.apollo.network.http/HttpInterceptor { // com.apollographql.apollo.network.http/CurlLoggingInterceptor|null[0]
+    constructor <init>(kotlin/Function1<kotlin/String, kotlin/Unit> = ...) // com.apollographql.apollo.network.http/CurlLoggingInterceptor.<init>|<init>(kotlin.Function1<kotlin.String,kotlin.Unit>){}[0]
+
+    final suspend fun intercept(com.apollographql.apollo.api.http/HttpRequest, com.apollographql.apollo.network.http/HttpInterceptorChain): com.apollographql.apollo.api.http/HttpResponse // com.apollographql.apollo.network.http/CurlLoggingInterceptor.intercept|intercept(com.apollographql.apollo.api.http.HttpRequest;com.apollographql.apollo.network.http.HttpInterceptorChain){}[0]
+}
+
 final class com.apollographql.apollo.network.http/HeadersInterceptor : com.apollographql.apollo.network.http/HttpInterceptor { // com.apollographql.apollo.network.http/HeadersInterceptor|null[0]
     constructor <init>(kotlin.collections/List<com.apollographql.apollo.api.http/HttpHeader>) // com.apollographql.apollo.network.http/HeadersInterceptor.<init>|<init>(kotlin.collections.List<com.apollographql.apollo.api.http.HttpHeader>){}[0]
 
